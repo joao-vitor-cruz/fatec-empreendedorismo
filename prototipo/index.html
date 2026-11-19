@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Serviços de TI · Hospital Vida Saúde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --navy:#0f172a; --navy2:#1e293b; --blue:#0b5f9e; --blue-soft:#e8f1f9;
+  --orange:#c2410c; --orange2:#ea580c; --orange-soft:#fff4ec;
+  --bg:#f6f8fb; --card:#fff; --line:#e5e9f0; --text:#0f172a; --muted:#526075;
+  --ok:#15803d; --ok-soft:#e8f6ed; --warn:#b45309; --warn-soft:#fef5e2; --bad:#b91c1c; --bad-soft:#fdecec;
+  --radius:12px; --shadow:0 1px 2px rgba(15,23,42,.05),0 2px 8px rgba(15,23,42,.04);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--blue)}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+
+/* top bar */
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+.top-inner{max-width:1240px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand .mark{width:30px;height:30px;border-radius:8px;background:var(--orange2);display:grid;place-items:center}
+.brand small{display:block;font-weight:500;color:#94a3b8;font-size:12px}
+nav.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.tabs button{background:transparent;border:0;color:#cbd5e1;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:500;font-size:14px;position:relative}
+nav.tabs button:hover{background:var(--navy2);color:#fff}
+nav.tabs button.active{background:#fff;color:var(--navy)}
+nav.tabs .count{background:var(--orange2);color:#fff;border-radius:999px;font-size:11px;padding:1px 6px;margin-left:4px;font-weight:700}
+.tab-group{font-size:10px;color:#64748b;text-transform:uppercase;letter-spacing:.1em;align-self:center;padding:0 4px 0 10px}
+
+main{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h1{font-size:28px;font-weight:800;margin-top:4px}
+.page-head p{margin:6px 0 0;color:var(--muted)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:18px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){header.top{position:static}.g2,.g3,.g4{grid-template-columns:1fr} main{padding:20px 16px 48px} .page-head h1{font-size:23px}}
+
+.btn{border:1px solid var(--line);background:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#cbd5e1;background:#f8fafc}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#094f84}
+.btn.danger{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.danger:hover{background:#a3370a}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:13px}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-critica{background:var(--orange-soft);color:var(--orange)}
+.b-alta{background:var(--blue-soft);color:var(--blue)}
+.b-media{background:#eef1f5;color:#475569}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-neutral{background:#eef1f5;color:#334155}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* catalog */
+.svc{padding:18px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,transform .15s;text-align:left;width:100%}
+.svc:hover{border-color:var(--blue);transform:translateY(-1px)}
+.svc .ico{width:38px;height:38px;border-radius:10px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.svc.crit .ico{background:var(--orange-soft);color:var(--orange)}
+.svc h3{font-size:16px}
+.svc .sla{display:flex;gap:14px;font-size:13px;color:var(--muted);margin-top:auto;border-top:1px solid var(--line);padding-top:10px}
+.svc .sla b{color:var(--text)}
+
+/* form */
+label.f{display:block;font-size:13px;font-weight:600;margin-bottom:12px}
+label.f span{display:block;margin-bottom:5px}
+.inp{width:100%;padding:9px 11px;border:1px solid #d5dbe4;border-radius:8px;background:#fff}
+.inp:focus{outline:2px solid var(--blue-soft);border-color:var(--blue)}
+textarea.inp{min-height:90px;resize:vertical}
+
+/* table */
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{background:var(--navy);color:#fff;text-align:left;font-weight:600;padding:9px 12px;font-size:13px}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:nth-child(even) td{background:#f8fafc}
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--line)}
+
+/* ticket queue */
+.tk{display:grid;grid-template-columns:6px 1fr auto;gap:0;overflow:hidden}
+.tk .bar{background:#cbd5e1}
+.tk.critica .bar{background:var(--orange2)}
+.tk.alta .bar{background:var(--blue)}
+.tk-body{padding:14px 16px;min-width:0}
+.tk-side{padding:14px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;justify-content:center;border-left:1px solid var(--line);min-width:210px}
+.tk-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:6px}
+.tk h3{font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tk .id{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--muted);font-weight:500}
+.slabar{width:100%;height:6px;background:#eef1f5;border-radius:99px;overflow:hidden}
+.slabar i{display:block;height:100%;border-radius:99px}
+@media (max-width:720px){.tk{grid-template-columns:6px 1fr}.tk-side{grid-column:2;border-left:0;border-top:1px solid var(--line);align-items:stretch;min-width:0}}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer;font-weight:500}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+
+/* kpi */
+.kpi{padding:18px}
+.kpi .v{font-size:34px;font-weight:800;color:var(--blue);letter-spacing:-.02em;line-height:1.1}
+.kpi .l{font-weight:600;color:var(--muted);font-size:13px;margin-top:4px}
+.kpi .goal{font-size:12px;margin-top:8px}
+.bars .row{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;font-size:13px;margin-bottom:9px}
+.bars .track{height:12px;background:#eef1f5;border-radius:4px;overflow:hidden}
+.bars .track i{display:block;height:100%;background:var(--blue);border-radius:4px}
+@media (max-width:620px){.bars .row{grid-template-columns:110px 1fr 36px}}
+
+/* monitoring */
+.mon{padding:16px;display:flex;flex-direction:column;gap:10px}
+.mon .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mon h3{font-size:15px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:34px}
+.spark i{flex:1;background:var(--blue-soft);border-radius:2px}
+.mon.falha{border-color:#f5b4b4;background:#fffafa}
+.mon.falha .spark i{background:#f8caca}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:40px 16px;overflow:auto}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:14px;max-width:640px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.modal .body{padding:18px 20px}
+.modal footer{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.x{background:none;border:0;font-size:22px;cursor:pointer;line-height:1;color:var(--muted)}
+
+.timeline{list-style:none;padding:0;margin:0;border-left:2px solid var(--line);margin-left:6px}
+.timeline li{padding:0 0 12px 16px;position:relative;font-size:13px}
+.timeline li::before{content:"";position:absolute;left:-6px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.timeline time{color:var(--muted);font-size:12px;display:block}
+
+.callout{border-left:4px solid var(--orange2);background:#eef2f7;padding:12px 16px;border-radius:0 8px 8px 0;font-size:14px}
+.kb-hint{background:var(--blue-soft);border-radius:10px;padding:12px 14px;font-size:13px;margin-bottom:12px}
+.kb-hint a{font-weight:600;cursor:pointer}
+.stars{display:flex;gap:6px}
+.stars button{width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:16px}
+.stars button.on{background:var(--orange2);border-color:var(--orange2);color:#fff}
+
+.toast-wrap{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:60;max-width:calc(100% - 32px)}
+.toast{background:var(--navy);color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:380px;animation:in .2s ease-out}
+.toast.alert{background:var(--orange)}
+@keyframes in{from{transform:translateY(8px);opacity:0}}
+.empty{padding:36px;text-align:center;color:var(--muted)}
+.flow{display:flex;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:10px}
+.flow span{padding:4px 9px;border-radius:999px;background:#eef1f5;color:#64748b;font-weight:600}
+.flow span.done{background:var(--blue-soft);color:var(--blue)}
+.flow span.cur{background:var(--orange2);color:#fff}
+#qrbox{display:grid;place-items:center;padding:12px;background:#fff}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+      <div>Hospital Vida Saúde<small>Portal de Serviços de TI</small></div>
+    </div>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* =========================================================
+   Dados de referência (extraídos dos slides do projeto)
+   ========================================================= */
+const MIN = 60*1000;
+const CRIT = {critica:{label:'Crítica',rank:0}, alta:{label:'Alta',rank:1}, media:{label:'Média',rank:2}};
+const ICONS = {
+  pep:'<path d="M9 3h6l1 2h3v16H5V5h3z"/><path d="M12 10v6M9 13h6"/>',
+  rede:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  seg:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  agenda:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  acesso:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  equip:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+};
+const SERVICES = [
+  {id:'pep',   nome:'Prontuário eletrônico (PEP)', desc:'Acesso e suporte ao PEP: lentidão, erro de gravação, falha de login no prontuário.', usuarios:'Médicos e enfermagem', horario:'24 h, 7 dias por semana', crit:'critica', resp:15,  sol:120, respLabel:'15 min', solLabel:'2 h', responsavel:'N2 + fornecedor', nivel:'N2'},
+  {id:'rede',  nome:'Rede e internet', desc:'Queda de rede, Wi-Fi, lentidão de conexão e acesso a sistemas on-line.', usuarios:'Todos os setores', horario:'24 h, 7 dias por semana', crit:'critica', resp:15, sol:120, respLabel:'15 min', solLabel:'2 h', responsavel:'N2 infraestrutura', nivel:'N2'},
+  {id:'seg',   nome:'Incidente de segurança', desc:'Suspeita de vírus, ransomware, phishing ou vazamento de dados de pacientes (LGPD).', usuarios:'Todos os setores', horario:'24 h, 7 dias por semana', crit:'critica', resp:0, sol:60, respLabel:'Imediato', solLabel:'1 h (contenção)', responsavel:'N3 + DPO', nivel:'N3'},
+  {id:'agenda',nome:'Agendamento de consultas', desc:'Erros no sistema de agendamento de consultas e exames, integrações e agendas.', usuarios:'Recepção e agendamento', horario:'Seg. a sáb., 6 h às 22 h', crit:'alta', resp:30, sol:240, respLabel:'30 min', solLabel:'4 h', responsavel:'N2 sistemas', nivel:'N2'},
+  {id:'acesso',nome:'Acessos e senhas', desc:'Criação de usuário, desbloqueio e redefinição de senha, permissões em sistemas.', usuarios:'Todos os colaboradores', horario:'24 h, 7 dias por semana', crit:'media', resp:60, sol:480, respLabel:'1 h', solLabel:'8 h', responsavel:'N1 service desk', nivel:'N1'},
+  {id:'equip', nome:'Computadores e impressoras', desc:'Defeitos em computadores, periféricos, impressoras e etiquetadoras.', usuarios:'Todos os setores', horario:'Seg. a sex., 7 h às 19 h', crit:'media', resp:240, sol:1440, respLabel:'4 h', solLabel:'24 h', responsavel:'N1 suporte', nivel:'N1'}
+];
+const SETORES = ['UTI Adulto','Pronto-socorro','Centro cirúrgico','Enfermaria – Ala A','Enfermaria – Ala B','Laboratório','Farmácia','Recepção / Agendamento','Faturamento','Administrativo','Diretoria'];
+const svc = id => SERVICES.find(s=>s.id===id);
+
+/* =========================================================
+   Estado (persistido no navegador)
+   ========================================================= */
+const KEY='hvs-portal-ti-v1';
+let S;
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){} }
+function load(){
+  try{ const raw=localStorage.getItem(KEY); if(raw){S=JSON.parse(raw);return;} }catch(e){}
+  S=seed(); save();
+}
+
+function rng(seed){ return ()=>{ seed=(seed*16807)%2147483647; return (seed-1)/2147483646; }; }
+function seed(){
+  const now=Date.now(), r=rng(42);
+  const tickets=[]; let n=1;
+  const id=()=>'CH-'+String(n++).padStart(4,'0');
+  const mk=(o)=>{ const t=Object.assign({id:id(),canal:'portal',historico:[]},o); t.nivel=t.nivel||svc(t.servico).nivel; tickets.push(t); return t; };
+
+  // Histórico encerrado (últimos 30 dias) para alimentar os indicadores
+  const titles={
+    pep:['PEP não salva evolução','Lentidão ao abrir prontuário','Erro ao prescrever medicamento'],
+    rede:['Sem internet no posto de enfermagem','Wi-Fi instável na ala','Switch do 2º andar fora'],
+    seg:['E-mail suspeito com anexo','Pendrive desconhecido no PC'],
+    agenda:['Agenda de exames duplicada','Integração com convênio falhou'],
+    acesso:['Senha bloqueada','Novo usuário para residente','Permissão no faturamento'],
+    equip:['Impressora de etiquetas sem imprimir','Computador não liga','Teclado com defeito']
+  };
+  const weights=['pep','pep','pep','rede','rede','rede','seg','agenda','agenda','agenda','acesso','acesso','acesso','acesso','acesso','equip','equip','equip','equip'];
+  for(let i=0;i<46;i++){
+    const sid=weights[Math.floor(r()*weights.length)], s=svc(sid);
+    const criado=now-(Math.floor(r()*29*24*60)+600)*MIN;
+    const respMin=Math.max(1,Math.round(s.resp*(0.2+r()*1.0)) || Math.round(r()*4)+1);
+    const solMin=Math.round(s.sol*(0.25+r()*0.95));
+    const tl=titles[sid];
+    mk({servico:sid,titulo:tl[Math.floor(r()*tl.length)],descricao:'Registro histórico.',setor:SETORES[Math.floor(r()*SETORES.length)],solicitante:['Dra. Ana Lima','Enf. Carlos','Marina (recepção)','Paulo (farmácia)','Dr. Ricardo'][Math.floor(r()*5)],
+      canal:r()<0.12?'monitoramento':(r()<0.3?'qr':'portal'),status:'encerrado',criado,primeiroAtendimento:criado+respMin*MIN,resolvido:criado+solMin*MIN,encerrado:criado+(solMin+30)*MIN,
+      solucao:'Atendimento concluído e registrado.',nota:r()<0.12?3:(r()<0.45?4:5)});
+  }
+  tickets.sort((a,b)=>a.criado-b.criado); tickets.forEach((t,i)=>t.id='CH-'+String(i+1).padStart(4,'0')); n=tickets.length+1;
+
+  // Chamados em aberto (situações do dia)
+  const open=[
+    {servico:'pep',titulo:'PEP travando ao salvar evolução de enfermagem',descricao:'Desde as 14h o sistema congela ao salvar. Afeta 6 leitos.',setor:'UTI Adulto',solicitante:'Enf. Juliana Souza',canal:'qr',status:'aberto',criado:now-8*MIN},
+    {servico:'rede',titulo:'Sem rede nos computadores da Ala B',descricao:'Nenhum computador da ala acessa os sistemas.',setor:'Enfermaria – Ala B',solicitante:'Enf. Carlos',status:'em_atendimento',criado:now-100*MIN,primeiroAtendimento:now-92*MIN,tecnico:'Rafael (N2 infra)'},
+    {servico:'acesso',titulo:'Senha bloqueada no sistema de faturamento',descricao:'Errei a senha 3 vezes.',setor:'Faturamento',solicitante:'Beatriz Costa',status:'aberto',criado:now-70*MIN},
+    {servico:'equip',titulo:'Impressora de etiquetas da farmácia falhando',descricao:'Etiquetas saem borradas.',setor:'Farmácia',solicitante:'Paulo (farmácia)',status:'em_atendimento',criado:now-180*MIN,primeiroAtendimento:now-120*MIN,tecnico:'Diego (N1 suporte)'},
+    {servico:'agenda',titulo:'Exame aparece duplicado na agenda',descricao:'Paciente aparece duas vezes às 9h na tomografia.',setor:'Recepção / Agendamento',solicitante:'Marina (recepção)',status:'aberto',criado:now-20*MIN},
+    {servico:'acesso',titulo:'Liberar acesso ao PEP para técnico novo',descricao:'O técnico Felipe começa amanhã no plantão noturno da UTI.',setor:'UTI Adulto',solicitante:'Enf. Juliana Souza',status:'resolvido',criado:now-300*MIN,primeiroAtendimento:now-260*MIN,resolvido:now-40*MIN,solucao:'Usuário criado com perfil de técnico de enfermagem. Senha provisória enviada ao e-mail institucional.',tecnico:'Lívia (N1 service desk)'}
+  ];
+  open.forEach(o=>{ const t=mk(o); t.historico.push({t:t.criado,msg:'Chamado aberto via '+canalLabel(t.canal)}); if(t.primeiroAtendimento) t.historico.push({t:t.primeiroAtendimento,msg:'Atendimento iniciado por '+t.tecnico}); if(t.resolvido) t.historico.push({t:t.resolvido,msg:'Solução aplicada e registrada'}); });
+
+  const kb=[
+    {id:1,servico:'pep',titulo:'PEP lento ou travando ao salvar',conteudo:'1. Verifique se outros colegas do setor têm o mesmo problema.\n2. Feche o PEP e abra novamente pelo atalho da área de trabalho.\n3. Se persistir, abra chamado CRÍTICO no portal: o plantão N2 atua em até 15 min.\nContingência: registrar em formulário de papel (modelo no posto) e transcrever depois.',views:58},
+    {id:2,servico:'acesso',titulo:'Como desbloquear minha senha',conteudo:'Senhas são bloqueadas após 3 tentativas erradas. Aguarde 15 minutos ou abra um chamado de "Acessos e senhas". Nunca compartilhe sua senha: o acesso ao PEP é pessoal e auditado (LGPD).',views:121},
+    {id:3,servico:'rede',titulo:'Computador sem acesso à rede',conteudo:'1. Confira se o cabo azul está conectado.\n2. Veja se o ícone de rede mostra "sem internet".\n3. Teste em outro computador do setor.\nSe todo o setor estiver sem rede, a TI provavelmente já foi alertada pelo monitoramento — confira o status no portal.',views:44},
+    {id:4,servico:'seg',titulo:'Recebi um e-mail suspeito. E agora?',conteudo:'Não clique em links nem abra anexos. Não responda. Abra imediatamente um chamado de "Incidente de segurança" e encaminhe o e-mail como anexo. Se você já clicou, desconecte o cabo de rede do computador e avise a TI pelo ramal 24h.',views:37},
+    {id:5,servico:'equip',titulo:'Impressora de etiquetas imprimindo borrado',conteudo:'Limpe a cabeça de impressão com o kit de álcool isopropílico e confira se o rolo de ribbon é o modelo correto. Se não resolver, abra chamado.',views:22},
+    {id:6,servico:'agenda',titulo:'Paciente duplicado na agenda',conteudo:'Não exclua manualmente: isso pode apagar o pedido médico. Abra chamado de "Agendamento" informando o horário e o nome do exame.',views:15}
+  ];
+  const monitors=[
+    {id:'m1',nome:'Servidor do PEP',servico:'pep',status:'ok',lat:38},
+    {id:'m2',nome:'Banco de dados do PEP',servico:'pep',status:'ok',lat:12},
+    {id:'m3',nome:'Link de internet principal',servico:'rede',status:'ok',lat:22},
+    {id:'m4',nome:'Link de internet redundante',servico:'rede',status:'ok',lat:31},
+    {id:'m5',nome:'Switch core (data center)',servico:'rede',status:'ok',lat:2},
+    {id:'m6',nome:'Firewall / antivírus central',servico:'seg',status:'ok',lat:5},
+    {id:'m7',nome:'Sistema de agendamento',servico:'agenda',status:'ok',lat:64},
+    {id:'m8',nome:'Backup diário (último teste)',servico:'seg',status:'ok',lat:0,extra:'Restauração testada há 6 dias'}
+  ];
+  return {tickets,kb,monitors,nextId:n,downtimeMin:95,usuario:'Enf. Juliana Souza',setor:'UTI Adulto'};
+}
+
+/* =========================================================
+   Regras de SLA e priorização
+   ========================================================= */
+function slaInfo(t, now=Date.now()){
+  const s=svc(t.servico);
+  if(t.status==='aberto'){
+    const lim=Math.max(s.resp,5); const el=(now-t.criado)/MIN;
+    return {fase:'1º atendimento',pct:el/lim*100,rest:lim-el,limite:lim};
+  }
+  if(t.status==='em_atendimento'){
+    const el=(now-t.criado)/MIN;
+    return {fase:'Solução',pct:el/s.sol*100,rest:s.sol-el,limite:s.sol};
+  }
+  const end=(t.resolvido||now); const el=(end-t.criado)/MIN;
+  return {fase:'Solução',pct:el/s.sol*100,rest:s.sol-el,limite:s.sol,final:true};
+}
+function slaState(p){ return p>=100?'bad':(p>=70?'warn':'ok'); }
+function slaColor(st){ return st==='bad'?'var(--bad)':st==='warn'?'#d97706':'var(--ok)'; }
+function cumpriuSLA(t){ const s=svc(t.servico); if(!t.resolvido) return null; return (t.resolvido-t.criado)/MIN <= s.sol; }
+function prioridade(a,b){
+  const ca=CRIT[svc(a.servico).crit].rank, cb=CRIT[svc(b.servico).crit].rank;
+  if(ca!==cb) return ca-cb;
+  return slaInfo(a).rest - slaInfo(b).rest;
+}
+
+/* =========================================================
+   Utilidades
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function dur(m){ m=Math.round(Math.abs(m)); if(m<60) return m+' min'; if(m<1440){const h=Math.floor(m/60),r=m%60;return h+' h'+(r?' '+r+' min':'');} const d=Math.floor(m/1440),h=Math.round((m%1440)/60); return d+' d'+(h?' '+h+' h':''); }
+function quando(ts){ const d=new Date(ts); const hoje=new Date(); const mesmoDia=d.toDateString()===hoje.toDateString(); return (mesmoDia?'hoje, ':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ')+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
+function canalLabel(c){ return {portal:'portal',qr:'QR code do setor',monitoramento:'alerta automático do monitoramento',ramal:'ramal 24h'}[c]||c; }
+function statusBadge(s){ return {aberto:'<span class="badge b-warn">Aguardando atendimento</span>',em_atendimento:'<span class="badge b-alta">Em atendimento</span>',resolvido:'<span class="badge b-ok">Resolvido · aguardando validação</span>',encerrado:'<span class="badge b-neutral">Encerrado</span>'}[s]; }
+function critBadge(c){ return `<span class="badge b-${c}">${CRIT[c].label}</span>`; }
+function icon(id,size=20){ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>`; }
+function toast(msg,kind=''){ const el=document.createElement('div'); el.className='toast '+kind; el.innerHTML=msg; $('#toasts').appendChild(el); setTimeout(()=>el.remove(),5200); }
+function newTicket(o){
+  const t=Object.assign({id:'CH-'+String(S.nextId++).padStart(4,'0'),status:'aberto',criado:Date.now(),historico:[]},o);
+  t.nivel=svc(t.servico).nivel;
+  t.historico.push({t:t.criado,msg:'Chamado aberto via '+canalLabel(t.canal)});
+  if(svc(t.servico).crit==='critica') t.historico.push({t:t.criado,msg:'Serviço crítico: chamado passou à frente da fila e plantão '+t.nivel+' foi acionado'});
+  S.tickets.push(t); save(); return t;
+}
+
+/* =========================================================
+   Navegação
+   ========================================================= */
+const TABS=[
+  {grp:'Colaborador'},
+  {id:'portal',label:'Catálogo'},
+  {id:'meus',label:'Meus chamados'},
+  {id:'kb',label:'Base de conhecimento'},
+  {grp:'Equipe de TI'},
+  {id:'fila',label:'Fila de atendimento'},
+  {id:'monitor',label:'Monitoramento 24h'},
+  {grp:'Diretoria'},
+  {id:'painel',label:'Painel de SLA'}
+];
+let route='portal', routeParams={};
+function go(r,params={}){ route=r; routeParams=params; location.hash=r+(params.setor?'?setor='+encodeURIComponent(params.setor):''); render(); window.scrollTo(0,0); }
+function parseHash(){ const h=location.hash.slice(1); const [r,q]=h.split('?'); route=TABS.some(t=>t.id===r)?r:'portal'; routeParams={}; if(q){ new URLSearchParams(q).forEach((v,k)=>routeParams[k]=v);} if(routeParams.setor){S.setor=routeParams.setor;save();} }
+
+function renderTabs(){
+  const filaN=S.tickets.filter(t=>t.status==='aberto'||t.status==='em_atendimento').length;
+  const meusN=S.tickets.filter(t=>t.solicitante===S.usuario&&t.status==='resolvido').length;
+  const falhas=S.monitors.filter(m=>m.status!=='ok').length;
+  $('#tabs').innerHTML=TABS.map(t=>{
+    if(t.grp) return `<span class="tab-group">${t.grp}</span>`;
+    let c=''; if(t.id==='fila'&&filaN) c=filaN; if(t.id==='meus'&&meusN) c=meusN; if(t.id==='monitor'&&falhas) c=falhas;
+    return `<button class="${route===t.id?'active':''}" onclick="go('${t.id}')">${t.label}${c?`<span class="count">${c}</span>`:''}</button>`;
+  }).join('');
+}
+function render(){ renderTabs(); ({portal:viewPortal,meus:viewMeus,kb:viewKB,fila:viewFila,monitor:viewMonitor,painel:viewPainel})[route](); }
+
+/* =========================================================
+   1. Catálogo / Portal único
+   ========================================================= */
+function viewPortal(){
+  const falhas=S.monitors.filter(m=>m.status!=='ok');
+  $('#app').innerHTML=`
+  <div class="page-head">
+    <div><div class="eyebrow">Portal único de chamados</div><h1>Como a TI pode ajudar?</h1>
+    <p>Escolha o serviço no catálogo. O prazo de atendimento depende do impacto no paciente.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" onclick="openQR()">${icon('equip',16)} QR code do setor</button>
+      <button class="btn" onclick="openPerfil()">👤 ${esc(S.usuario)} · ${esc(S.setor)}</button>
+    </div>
+  </div>
+  ${falhas.length?`<div class="callout" style="margin-bottom:18px;border-color:var(--bad);background:var(--bad-soft)"><b>Instabilidade conhecida:</b> ${falhas.map(m=>esc(m.nome)).join(', ')}. A TI já foi avisada pelo monitoramento e está atuando — não é preciso abrir novo chamado.</div>`:''}
+  <div class="grid g3">
+    ${SERVICES.map(s=>`
+      <button class="card svc ${s.crit==='critica'?'crit':''}" onclick="openNovo('${s.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%"><div class="ico">${icon(s.id)}</div>${critBadge(s.crit)}</div>
+        <h3>${s.nome}</h3>
+        <div class="muted small">${s.desc}</div>
+        <div class="sla"><span>1º atendimento<br><b>${s.respLabel}</b></span><span>Solução<br><b>${s.solLabel}</b></span><span>Responsável<br><b>${s.responsavel}</b></span></div>
+      </button>`).join('')}
+  </div>
+  <div class="grid g2" style="margin-top:22px">
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:6px">Urgência fora do computador?</h3><p class="muted small" style="margin:0">Ramal único 24h: <b>4000</b>. Todo atendimento por telefone também é registrado no portal pelo service desk.</p></div>
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:6px">Tente resolver sozinho</h3><p class="muted small" style="margin:0">A <a href="#kb" onclick="go('kb');return false">base de conhecimento</a> tem ${S.kb.length} soluções para os problemas mais comuns.</p></div>
+  </div>`;
+}
+
+function openNovo(sid){
+  const s=svc(sid);
+  const arts=S.kb.filter(a=>a.servico===sid);
+  modal(`
+    <header><div><div class="eyebrow">Novo chamado</div><h2 style="font-size:20px;margin-top:4px">${s.nome}</h2>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${critBadge(s.crit)}<span class="badge b-neutral">1º atendimento: ${s.respLabel}</span><span class="badge b-neutral">Solução: ${s.solLabel}</span></div></div>
+      <button class="x" onclick="closeModal()">×</button></header>
+    <div class="body">
+      ${arts.length?`<div class="kb-hint">💡 Antes de abrir, veja se isto resolve: ${arts.map(a=>`<a onclick="closeModal();openArtigo(${a.id})">${esc(a.titulo)}</a>`).join(' · ')}</div>`:''}
+      <label class="f"><span>Resumo do problema</span><input class="inp" id="n_tit" placeholder="Ex.: PEP não salva a prescrição"></label>
+      <label class="f"><span>Descrição</span><textarea class="inp" id="n_desc" placeholder="O que aconteceu, desde quando, quantas pessoas/leitos são afetados"></textarea></label>
+      <div class="grid g2" style="gap:12px">
+        <label class="f"><span>Solicitante</span><input class="inp" id="n_sol" value="${esc(S.usuario)}"></label>
+        <label class="f"><span>Setor</span><select class="inp" id="n_set">${SETORES.map(x=>`<option ${x===S.setor?'selected':''}>${x}</option>`).join('')}</select></label>
+      </div>
+      ${s.crit==='critica'?`<div class="callout">Serviço <b>crítico</b>: o chamado passa à frente da fila e o plantão <b>${s.nivel}</b> é acionado na hora.${sid==='seg'?' Se clicou em algo suspeito, desconecte o cabo de rede agora.':''}</div>`:''}
+    </div>
+    <footer><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="criar('${sid}')">Abrir chamado</button></footer>`);
+  setTimeout(()=>$('#n_tit').focus(),50);
+}
+function criar(sid){
+  const tit=$('#n_tit').value.trim(); if(!tit){ $('#n_tit').focus(); $('#n_tit').style.borderColor='var(--bad)'; return; }
+  const sol=$('#n_sol').value.trim()||S.usuario, set=$('#n_set').value;
+  S.usuario=sol; S.setor=set;
+  const t=newTicket({servico:sid,titulo:tit,descricao:$('#n_desc').value.trim(),setor:set,solicitante:sol,canal:routeParams.setor?'qr':'portal'});
+  const s=svc(sid);
+  modal(`<header><div><div class="eyebrow">Chamado registrado</div><h2 style="font-size:22px;margin-top:4px">${t.id}</h2></div><button class="x" onclick="closeModal()">×</button></header>
+    <div class="body"><p style="margin-top:0">Seu chamado de <b>${s.nome}</b> entrou na fila com criticidade ${critBadge(s.crit)}.</p>
+    <div class="grid g2" style="gap:12px"><div class="card pad"><div class="muted small">1º atendimento até</div><div style="font-size:20px;font-weight:700">${s.resp?new Date(t.criado+s.resp*MIN).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Imediato'}</div></div>
+    <div class="card pad"><div class="muted small">Solução prevista até</div><div style="font-size:20px;font-weight:700">${quando(t.criado+s.sol*MIN)}</div></div></div>
+    <p class="muted small">Você acompanha o andamento em “Meus chamados” e valida a solução quando a TI concluir.</p></div>
+    <footer><button class="btn" onclick="closeModal()">Fechar</button><button class="btn primary" onclick="closeModal();go('meus')">Ver meus chamados</button></footer>`);
+  renderTabs();
+}
+
+function openPerfil(){
+  modal(`<header><h2 style="font-size:18px">Identificação (simulada)</h2><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><p class="muted small" style="margin-top:0">No sistema real o login viria do Active Directory. Aqui serve para simular colaboradores diferentes.</p>
+  <label class="f"><span>Nome</span><input class="inp" id="p_nome" value="${esc(S.usuario)}"></label>
+  <label class="f"><span>Setor</span><select class="inp" id="p_set">${SETORES.map(x=>`<option ${x===S.setor?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <footer><button class="btn primary" onclick="S.usuario=$('#p_nome').value.trim()||S.usuario;S.setor=$('#p_set').value;save();closeModal();render()">Salvar</button></footer>`);
+}
+
+function openQR(){
+  modal(`<header><div><div class="eyebrow">Portal único · QR code</div><h2 style="font-size:18px;margin-top:4px">QR code para afixar no setor</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><label class="f"><span>Setor</span><select class="inp" id="qr_set" onchange="drawQR()">${SETORES.map(x=>`<option ${x===S.setor?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div id="qrbox"></div><p class="muted small" id="qr_url" style="word-break:break-all;text-align:center"></p>
+  <p class="muted small">Ao escanear, o colaborador cai direto no catálogo com o setor já preenchido, e o chamado é registrado com origem “QR code do setor”.</p></div>
+  <footer><button class="btn" onclick="window.print()">Imprimir</button><button class="btn primary" onclick="closeModal()">Fechar</button></footer>`);
+  drawQR();
+}
+function drawQR(){
+  const set=$('#qr_set').value; const url=location.href.split('#')[0]+'#portal?setor='+encodeURIComponent(set);
+  $('#qr_url').textContent=url; const box=$('#qrbox'); box.innerHTML='';
+  if(window.QRCode) new QRCode(box,{text:url,width:180,height:180,colorDark:'#0f172a'}); else box.innerHTML='<div class="muted small">(biblioteca de QR indisponível offline)</div>';
+}
+
+/* =========================================================
+   2. Meus chamados (acompanhamento + validação + pesquisa)
+   ========================================================= */
+function viewMeus(){
+  const mine=S.tickets.filter(t=>t.solicitante===S.usuario).sort((a,b)=>b.criado-a.criado);
+  $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">Acompanhamento</div><h1>Meus chamados</h1><p>Chamados abertos por <b>${esc(S.usuario)}</b>. <a href="#" onclick="openPerfil();return false">Trocar usuário</a></p></div>
+  <button class="btn primary" onclick="go('portal')">+ Novo chamado</button></div>
+  ${mine.length?`<div class="grid" style="gap:12px">${mine.map(t=>ticketCard(t,'user')).join('')}</div>`:`<div class="card empty">Nenhum chamado ainda. Abra um pelo <a href="#" onclick="go('portal');return false">catálogo</a>.</div>`}`;
+}
+const FLOW=['Aberto','Em atendimento','Resolvido','Validado','Encerrado'];
+function flowHtml(t){ const idx={aberto:0,em_atendimento:1,resolvido:2,encerrado:4}[t.status]; return `<div class="flow">${FLOW.map((f,i)=>`<span class="${i<idx?'done':i===idx?'cur':''}">${f}</span>`).join('')}</div>`; }
+
+function ticketCard(t,mode){
+  const s=svc(t.servico), info=slaInfo(t), st=slaState(info.pct);
+  const ativo=t.status==='aberto'||t.status==='em_atendimento';
+  let side='';
+  if(ativo){
+    side=`<div class="small" style="font-weight:600;color:${slaColor(st)}">${info.rest>=0?`${info.fase}: faltam ${dur(info.rest)}`:`${info.fase}: estourado há ${dur(info.rest)}`}</div>
+      <div class="slabar"><i style="width:${Math.min(100,info.pct)}%;background:${slaColor(st)}"></i></div>`;
+  } else if(t.resolvido){
+    const ok=cumpriuSLA(t);
+    side=`<span class="badge ${ok?'b-ok':'b-bad'}">${ok?'SLA cumprido':'SLA violado'}</span><div class="small muted">Resolvido em ${dur((t.resolvido-t.criado)/MIN)}</div>`;
+  }
+  let actions='';
+  if(mode==='ti'){
+    if(t.status==='aberto') actions+=`<button class="btn sm primary" onclick="assumir('${t.id}')">Assumir</button>`;
+    if(t.status==='em_atendimento') actions+=`<button class="btn sm primary" onclick="openResolver('${t.id}')">Resolver</button>`;
+    if(ativo&&t.nivel!=='N3') actions+=`<button class="btn sm" onclick="escalar('${t.id}')">Escalar → ${t.nivel==='N1'?'N2':'N3'}</button>`;
+  } else if(t.status==='resolvido'){
+    actions+=`<button class="btn sm danger" onclick="openValidar('${t.id}')">Validar solução</button>`;
+  }
+  actions+=`<button class="btn sm ghost" onclick="openDetalhe('${t.id}')">Detalhes</button>`;
+  return `<div class="card tk ${s.crit}"><div class="bar"></div>
+    <div class="tk-body">
+      <h3><span class="id">${t.id}</span>${esc(t.titulo)}</h3>
+      <div class="tk-meta"><span>${s.nome}</span><span>${esc(t.setor)}</span><span>${esc(t.solicitante)}</span><span>aberto ${quando(t.criado)}</span>${t.canal!=='portal'?`<span>via ${canalLabel(t.canal)}</span>`:''}</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${critBadge(s.crit)}${statusBadge(t.status)}<span class="badge b-neutral">${t.nivel}${t.tecnico?' · '+esc(t.tecnico):''}</span></div>
+      ${mode==='user'?flowHtml(t):''}
+    </div>
+    <div class="tk-side">${side}<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${actions}</div></div>
+  </div>`;
+}
+
+function openDetalhe(id){
+  const t=S.tickets.find(x=>x.id===id), s=svc(t.servico);
+  modal(`<header><div><div class="eyebrow">${t.id} · ${s.nome}</div><h2 style="font-size:19px;margin-top:4px">${esc(t.titulo)}</h2><div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${critBadge(s.crit)}${statusBadge(t.status)}</div></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body">
+    <p style="margin-top:0">${esc(t.descricao)||'<span class="muted">Sem descrição.</span>'}</p>
+    <div class="grid g2" style="gap:8px 16px;font-size:14px;margin-bottom:16px">
+      <div><span class="muted">Setor:</span> ${esc(t.setor)}</div><div><span class="muted">Solicitante:</span> ${esc(t.solicitante)}</div>
+      <div><span class="muted">Nível:</span> ${t.nivel}</div><div><span class="muted">Origem:</span> ${canalLabel(t.canal)}</div>
+      <div><span class="muted">SLA 1º atend.:</span> ${s.respLabel}</div><div><span class="muted">SLA solução:</span> ${s.solLabel}</div>
+    </div>
+    ${t.solucao?`<div class="kb-hint"><b>Solução:</b> ${esc(t.solucao)}</div>`:''}
+    ${t.nota?`<p class="small">Satisfação do usuário: <b>${t.nota}/5</b></p>`:''}
+    <h3 style="font-size:14px;margin-bottom:10px">Histórico</h3>
+    <ul class="timeline">${(t.historico.length?t.historico:[{t:t.criado,msg:'Chamado aberto'}]).map(h=>`<li><time>${quando(h.t)}</time>${esc(h.msg)}</li>`).join('')}</ul>
+  </div>`);
+}
+
+function openValidar(id){
+  const t=S.tickets.find(x=>x.id===id);
+  modal(`<header><div><div class="eyebrow">Validação · ${t.id}</div><h2 style="font-size:19px;margin-top:4px">A solução resolveu seu problema?</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><div class="kb-hint"><b>Solução aplicada:</b> ${esc(t.solucao)}</div>
+  <p style="margin-bottom:8px;font-weight:600">De 1 a 5, qual a sua satisfação com o atendimento?</p>
+  <div class="stars" id="stars">${[1,2,3,4,5].map(n=>`<button onclick="pickStar(${n})">${n}</button>`).join('')}</div>
+  <label class="f" style="margin-top:14px"><span>Comentário (opcional)</span><input class="inp" id="v_com"></label></div>
+  <footer><button class="btn" onclick="reabrir('${id}')">Não resolveu — reabrir</button><button class="btn primary" id="v_ok" disabled onclick="encerrar('${id}')">Confirmar e encerrar</button></footer>`);
+}
+let star=0;
+function pickStar(n){ star=n; document.querySelectorAll('#stars button').forEach((b,i)=>b.classList.toggle('on',i<n)); $('#v_ok').disabled=false; }
+function encerrar(id){ const t=S.tickets.find(x=>x.id===id); t.status='encerrado'; t.encerrado=Date.now(); t.nota=star; const c=$('#v_com').value.trim(); t.historico.push({t:Date.now(),msg:`Usuário validou a solução · satisfação ${star}/5${c?' · “'+c+'”':''}`}); t.historico.push({t:Date.now(),msg:'Chamado encerrado'}); save(); closeModal(); toast(`${t.id} encerrado. Obrigado pela avaliação!`); render(); }
+function reabrir(id){ const t=S.tickets.find(x=>x.id===id); t.status='em_atendimento'; delete t.resolvido; t.historico.push({t:Date.now(),msg:'Usuário informou que não resolveu — chamado reaberto'}); save(); closeModal(); toast(`${t.id} reaberto e devolvido à fila.`); render(); }
+
+/* =========================================================
+   3. Fila de atendimento (equipe de TI)
+   ========================================================= */
+let filtroFila='todos';
+function viewFila(){
+  let list=S.tickets.filter(t=>t.status==='aberto'||t.status==='em_atendimento');
+  const counts={todos:list.length,N1:list.filter(t=>t.nivel==='N1').length,N2:list.filter(t=>t.nivel==='N2').length,N3:list.filter(t=>t.nivel==='N3').length};
+  if(filtroFila!=='todos') list=list.filter(t=>t.nivel===filtroFila);
+  list.sort(prioridade);
+  const risco=S.tickets.filter(t=>(t.status==='aberto'||t.status==='em_atendimento')&&slaInfo(t).pct>=70).length;
+  const aguardando=S.tickets.filter(t=>t.status==='resolvido').length;
+  $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">Equipe de TI · N1 / N2 / N3</div><h1>Fila de atendimento</h1>
+  <p>Ordenada por criticidade e, depois, pelo prazo de SLA restante. PEP, rede e segurança passam à frente.</p></div>
+  <button class="btn" onclick="openRamal()">☎ Registrar chamado do ramal</button></div>
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card kpi"><div class="v">${counts.todos}</div><div class="l">Chamados ativos</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--orange)">${S.tickets.filter(t=>(t.status==='aberto'||t.status==='em_atendimento')&&svc(t.servico).crit==='critica').length}</div><div class="l">Críticos em aberto</div></div>
+    <div class="card kpi"><div class="v" style="color:${risco?'#d97706':'var(--ok)'}">${risco}</div><div class="l">Em risco ou fora do SLA</div></div>
+    <div class="card kpi"><div class="v" style="color:var(--muted)">${aguardando}</div><div class="l">Aguardando validação do usuário</div></div>
+  </div>
+  <div class="filters">${['todos','N1','N2','N3'].map(f=>`<button class="chip ${filtroFila===f?'on':''}" onclick="filtroFila='${f}';viewFila()">${f==='todos'?'Todos':f} (${counts[f]})</button>`).join('')}</div>
+  ${list.length?`<div class="grid" style="gap:12px">${list.map(t=>ticketCard(t,'ti')).join('')}</div>`:`<div class="card empty">Fila vazia. 🎉</div>`}`;
+}
+function assumir(id){
+  const t=S.tickets.find(x=>x.id===id);
+  const nomes={N1:'Lívia (N1 service desk)',N2:'Rafael (N2 plantão)',N3:'Equipe N3 + DPO'};
+  t.status='em_atendimento'; t.primeiroAtendimento=Date.now(); t.tecnico=nomes[t.nivel];
+  const ok=(t.primeiroAtendimento-t.criado)/MIN<=Math.max(svc(t.servico).resp,5);
+  t.historico.push({t:Date.now(),msg:`Atendimento iniciado por ${t.tecnico} (${ok?'dentro':'fora'} do SLA de 1º atendimento)`});
+  save(); toast(`${t.id} assumido por ${t.tecnico}.`); render();
+}
+function escalar(id){
+  const t=S.tickets.find(x=>x.id===id); const de=t.nivel; t.nivel=de==='N1'?'N2':'N3';
+  t.tecnico=t.nivel==='N3'?'Equipe N3 / fornecedor':'Rafael (N2 plantão)';
+  t.historico.push({t:Date.now(),msg:`Escalado de ${de} para ${t.nivel}`}); save(); toast(`${t.id} escalado para ${t.nivel}.`); render();
+}
+function openResolver(id){
+  const t=S.tickets.find(x=>x.id===id);
+  modal(`<header><div><div class="eyebrow">Registrar solução · ${t.id}</div><h2 style="font-size:19px;margin-top:4px">${esc(t.titulo)}</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><label class="f"><span>Solução aplicada</span><textarea class="inp" id="r_sol" placeholder="Descreva o que foi feito. Isso fica registrado no histórico."></textarea></label>
+  <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="r_kb" checked> Publicar na base de conhecimento (reduz retrabalho)</label></div>
+  <footer><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="resolver('${id}')">Marcar como resolvido</button></footer>`);
+}
+function resolver(id){
+  const t=S.tickets.find(x=>x.id===id); const sol=$('#r_sol').value.trim(); if(!sol){$('#r_sol').style.borderColor='var(--bad)';return;}
+  t.status='resolvido'; t.resolvido=Date.now(); t.solucao=sol; t.historico.push({t:Date.now(),msg:'Solução aplicada e registrada · aguardando validação do usuário'});
+  if($('#r_kb').checked){ S.kb.unshift({id:Date.now(),servico:t.servico,titulo:t.titulo,conteudo:sol,views:0,origem:t.id}); t.historico.push({t:Date.now(),msg:'Solução publicada na base de conhecimento'}); }
+  save(); closeModal(); toast(`${t.id} resolvido ${cumpriuSLA(t)?'dentro':'fora'} do SLA. Usuário notificado para validar.`); render();
+}
+function openRamal(){
+  modal(`<header><div><div class="eyebrow">Ramal 24h · 4000</div><h2 style="font-size:19px;margin-top:4px">Registrar chamado recebido por telefone</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><p class="muted small" style="margin-top:0">Meta: 100% dos chamados registrados — nada de atendimento “de corredor” sem histórico.</p>
+  <label class="f"><span>Serviço</span><select class="inp" id="rm_svc">${SERVICES.map(s=>`<option value="${s.id}">${s.nome} (${CRIT[s.crit].label})</option>`).join('')}</select></label>
+  <label class="f"><span>Resumo</span><input class="inp" id="rm_tit"></label>
+  <div class="grid g2" style="gap:12px"><label class="f"><span>Solicitante</span><input class="inp" id="rm_sol"></label>
+  <label class="f"><span>Setor</span><select class="inp" id="rm_set">${SETORES.map(x=>`<option>${x}</option>`).join('')}</select></label></div></div>
+  <footer><button class="btn" onclick="closeModal()">Cancelar</button><button class="btn primary" onclick="regRamal()">Registrar</button></footer>`);
+}
+function regRamal(){ const tit=$('#rm_tit').value.trim(); if(!tit){$('#rm_tit').style.borderColor='var(--bad)';return;} const t=newTicket({servico:$('#rm_svc').value,titulo:tit,descricao:'Recebido pelo ramal 24h.',solicitante:$('#rm_sol').value.trim()||'Não informado',setor:$('#rm_set').value,canal:'ramal'}); closeModal(); toast(`${t.id} registrado e priorizado na fila.`); render(); }
+
+/* =========================================================
+   4. Base de conhecimento
+   ========================================================= */
+let kbBusca='', kbSvc='';
+function viewKB(){
+  $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">Autoatendimento</div><h1>Base de conhecimento</h1><p>Soluções registradas pela TI. Cada chamado resolvido pode virar um artigo.</p></div></div>
+  <div class="filters"><input class="inp" style="max-width:340px" id="kbq" placeholder="Buscar (ex.: senha, impressora, PEP)" value="${esc(kbBusca)}" oninput="kbBusca=this.value;kbList()">
+  <button class="chip ${kbSvc===''?'on':''}" onclick="kbSvc='';viewKB()">Todos</button>${SERVICES.map(s=>`<button class="chip ${kbSvc===s.id?'on':''}" onclick="kbSvc='${s.id}';viewKB()">${s.nome.replace(/ \(.*\)/,'')}</button>`).join('')}</div>
+  <div class="grid g2" id="kbl"></div>`;
+  kbList();
+}
+function kbList(){
+  const q=kbBusca.toLowerCase();
+  const arts=S.kb.filter(a=>(!kbSvc||a.servico===kbSvc)&&(!q||(a.titulo+' '+a.conteudo).toLowerCase().includes(q)));
+  $('#kbl').innerHTML=arts.length?arts.map(a=>`<div class="card pad" style="cursor:pointer" onclick="openArtigo(${a.id})">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="badge b-neutral">${svc(a.servico).nome}</span><span class="small muted">${a.views} consultas</span></div>
+    <h3 style="font-size:16px;margin:10px 0 6px">${esc(a.titulo)}</h3><div class="muted small" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(a.conteudo)}</div>
+    ${a.origem?`<div class="small" style="margin-top:8px;color:var(--blue)">Gerado a partir do chamado ${a.origem}</div>`:''}</div>`).join(''):`<div class="card empty" style="grid-column:1/-1">Nada encontrado. <a href="#" onclick="go('portal');return false">Abrir um chamado</a></div>`;
+}
+function openArtigo(id){
+  const a=S.kb.find(x=>x.id===id); a.views++; save();
+  modal(`<header><div><div class="eyebrow">${svc(a.servico).nome}</div><h2 style="font-size:19px;margin-top:4px">${esc(a.titulo)}</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body" style="white-space:pre-line">${esc(a.conteudo)}</div>
+  <footer><button class="btn" onclick="closeModal()">Resolveu, obrigado</button><button class="btn primary" onclick="closeModal();openNovo('${a.servico}')">Não resolveu — abrir chamado</button></footer>`);
+}
+
+/* =========================================================
+   5. Monitoramento 24h
+   ========================================================= */
+function spark(m){ const r=rng(m.id.charCodeAt(1)*97+(m.status==='ok'?1:7)); return Array.from({length:30},(_,i)=>{ let v=25+r()*45; if(m.status!=='ok'&&i>24) v=95; return `<i style="height:${v}%"></i>`; }).join(''); }
+function viewMonitor(){
+  const falhas=S.monitors.filter(m=>m.status!=='ok').length;
+  $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">Monitoramento 24h</div><h1>Saúde da infraestrutura</h1>
+  <p>Alertas de rede e servidores avisam a TI antes do usuário — e já abrem o chamado crítico automaticamente.</p></div>
+  <span class="badge ${falhas?'b-bad':'b-ok'}" style="font-size:14px;padding:6px 14px"><span class="dot" style="background:currentColor"></span>${falhas?falhas+' componente(s) com falha':'Todos os componentes operando'}</span></div>
+  <div class="grid g4">${S.monitors.map(m=>`
+    <div class="card mon ${m.status}">
+      <div class="head"><h3>${esc(m.nome)}</h3><span class="badge ${m.status==='ok'?'b-ok':'b-bad'}">${m.status==='ok'?'Operando':'Falha'}</span></div>
+      <div class="spark">${spark(m)}</div>
+      <div class="small muted">${m.extra?m.extra:(m.status==='ok'?`Latência ${m.lat} ms`:'Sem resposta há '+dur((Date.now()-m.desde)/MIN))}</div>
+      ${m.status==='ok'?`<button class="btn sm" onclick="simularFalha('${m.id}')">Simular falha</button>`:`<button class="btn sm primary" onclick="restaurar('${m.id}')">Restabelecer</button>`}
+    </div>`).join('')}</div>
+  <div class="callout" style="margin-top:20px">“Simular falha” demonstra o fluxo automático: o monitoramento detecta a queda, abre um chamado <b>crítico</b> com origem “alerta automático” e aciona o plantão N2. O portal passa a exibir o aviso de instabilidade para evitar chamados repetidos.</div>`;
+}
+function simularFalha(mid){
+  const m=S.monitors.find(x=>x.id===mid); m.status='falha'; m.desde=Date.now();
+  const t=newTicket({servico:m.servico==='agenda'?'agenda':m.servico,titulo:'[Alerta automático] '+m.nome+' sem resposta',descricao:'Detectado pelo monitoramento 24h. Nenhum usuário precisou ligar.',setor:'Data center',solicitante:'Monitoramento 24h',canal:'monitoramento'});
+  m.ticket=t.id; save(); toast(`⚠ ${esc(m.nome)} caiu. Chamado <b>${t.id}</b> aberto automaticamente e plantão ${t.nivel} acionado.`,'alert'); render();
+}
+function restaurar(mid){
+  const m=S.monitors.find(x=>x.id===mid); const down=(Date.now()-m.desde)/MIN; S.downtimeMin+=Math.max(1,Math.round(down));
+  m.status='ok'; const t=S.tickets.find(x=>x.id===m.ticket);
+  if(t&&t.status!=='encerrado'){ if(!t.primeiroAtendimento){t.primeiroAtendimento=Date.now();} t.status='encerrado'; t.resolvido=t.encerrado=Date.now(); t.tecnico=t.tecnico||'Rafael (N2 plantão)'; t.solucao='Serviço restabelecido. Monitoramento confirmou normalização.'; t.historico.push({t:Date.now(),msg:'Monitoramento confirmou normalização · chamado encerrado automaticamente'}); }
+  delete m.desde; delete m.ticket; save(); toast(`${esc(m.nome)} restabelecido.`); render();
+}
+
+/* =========================================================
+   6. Painel de SLA (diretoria)
+   ========================================================= */
+function viewPainel(){
+  const all=S.tickets, resolvidos=all.filter(t=>t.resolvido);
+  const okSLA=resolvidos.filter(cumpriuSLA).length; const pctSLA=resolvidos.length?okSLA/resolvidos.length*100:0;
+  const registrados=100; // no novo modelo todo chamado (portal, QR, ramal, alerta) entra no sistema
+  const periodo=30*24*60; const disp=Math.max(0,100-S.downtimeMin/periodo/2*100); // PEP + rede
+  const tms=resolvidos.length?resolvidos.reduce((s,t)=>s+(t.resolvido-t.criado)/MIN,0)/resolvidos.length:0;
+  const BASE_TMS=360; const red=(1-tms/BASE_TMS)*100;
+  const notas=all.filter(t=>t.nota); const sat=notas.length?notas.reduce((s,t)=>s+t.nota,0)/notas.length:0;
+  const kpi=(v,l,goal,met)=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div><div class="goal"><span class="badge ${met?'b-ok':'b-warn'}">Meta ${goal} ${met?'✓':'· em progresso'}</span></div></div>`;
+  const vol=SERVICES.map(s=>({s,n:all.filter(t=>t.servico===s.id).length})); const maxV=Math.max(...vol.map(v=>v.n),1);
+  const slaSvc=SERVICES.map(s=>{const r=resolvidos.filter(t=>t.servico===s.id);return {s,n:r.length,p:r.length?r.filter(cumpriuSLA).length/r.length*100:0};});
+  const canais=['portal','qr','ramal','monitoramento'].map(c=>({c,n:all.filter(t=>t.canal===c).length}));
+  const fmt=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1});
+  $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">Painel de indicadores · últimos 30 dias</div><h1>SLAs, volume e satisfação</h1><p>Metas definidas para os seis primeiros meses de operação.</p></div>
+  <button class="btn" onclick="if(confirm('Restaurar os dados de demonstração?')){localStorage.removeItem(KEY);load();render();toast('Dados de demonstração restaurados.')}">Restaurar demonstração</button></div>
+  <div class="grid g4">
+    ${kpi(registrados+'%','Chamados registrados no portal','100%',true)}
+    ${kpi(fmt(pctSLA)+'%','SLAs cumpridos no prazo','≥ 90%',pctSLA>=90)}
+    ${kpi(disp.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%','Disponibilidade do PEP e da rede','99,5%',disp>=99.5)}
+    ${kpi((red>=0?'−':'+')+fmt(Math.abs(red))+'%','Tempo médio de solução','−40%',red>=40)}
+  </div>
+  <p class="small muted" style="margin:8px 2px 20px">Tempo médio de solução atual: <b>${dur(tms)}</b> (antes do projeto: ~${dur(BASE_TMS)}, estimado no levantamento). Satisfação média: <b>${fmt(sat)}/5</b> em ${notas.length} avaliações.</p>
+  <div class="grid g2">
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:14px">Volume de chamados por serviço</h3><div class="bars">
+      ${vol.map(v=>`<div class="row"><span>${v.s.nome.replace(/ \(.*\)/,'')}</span><div class="track"><i style="width:${v.n/maxV*100}%;${v.s.crit==='critica'?'background:var(--orange2)':''}"></i></div><b>${v.n}</b></div>`).join('')}
+    </div><div class="small muted" style="margin-top:6px"><span class="dot" style="background:var(--orange2)"></span> serviço crítico &nbsp; <span class="dot" style="background:var(--blue)"></span> demais</div></div>
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:14px">SLA cumprido por serviço</h3><div class="bars">
+      ${slaSvc.map(v=>`<div class="row"><span>${v.s.nome.replace(/ \(.*\)/,'')}</span><div class="track"><i style="width:${v.p}%;background:${v.p>=90?'var(--ok)':'#d97706'}"></i></div><b>${Math.round(v.p)}%</b></div>`).join('')}
+    </div><div class="small muted" style="margin-top:6px">Linha de meta: 90%</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:14px">Origem dos chamados</h3><div class="bars">
+      ${canais.map(c=>`<div class="row"><span>${canalLabel(c.c).replace('alerta automático do ','')}</span><div class="track"><i style="width:${c.n/all.length*100}%"></i></div><b>${c.n}</b></div>`).join('')}
+    </div><p class="small muted" style="margin-bottom:0">Antes: telefone, WhatsApp e corredor, sem registro. Agora todo canal cai no mesmo sistema.</p></div>
+    <div class="card pad"><h3 style="font-size:16px;margin-bottom:10px">Catálogo de serviços e SLAs</h3>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Serviço</th><th>Crit.</th><th>1º atend.</th><th>Solução</th></tr></thead><tbody>
+      ${SERVICES.map(s=>`<tr><td><a href="#" onclick="openFicha('${s.id}');return false">${s.nome}</a></td><td>${critBadge(s.crit)}</td><td>${s.respLabel}</td><td>${s.solLabel}</td></tr>`).join('')}
+      </tbody></table></div><p class="small muted" style="margin-bottom:0">Clique em um serviço para ver a ficha completa.</p></div>
+  </div>`;
+}
+function openFicha(id){
+  const s=svc(id);
+  const rows=[['Serviço',s.nome],['Descrição',s.desc],['Usuários',s.usuarios],['Horário',s.horario],['Criticidade',CRIT[s.crit].label],['SLA',s.respLabel+' / '+s.solLabel],['Responsável',s.responsavel],['Como pedir','Portal, QR code do setor ou ramal 24h (4000)']];
+  modal(`<header><div><div class="eyebrow">Ficha do catálogo</div><h2 style="font-size:19px;margin-top:4px">${s.nome}</h2></div><button class="x" onclick="closeModal()">×</button></header>
+  <div class="body"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="color:var(--blue);font-weight:600">${r[0]}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div></div>`);
+}
+
+/* =========================================================
+   Modal + inicialização
+   ========================================================= */
+function modal(html){ $('#modal').innerHTML=html; $('#modalBg').classList.add('open'); star=0; }
+function closeModal(){ $('#modalBg').classList.remove('open'); }
+$('#modalBg').addEventListener('click',e=>{ if(e.target.id==='modalBg') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+window.addEventListener('hashchange',()=>{ parseHash(); render(); });
+
+load(); parseHash(); render();
+// Atualiza contagens regressivas de SLA a cada 30 s
+setInterval(()=>{ if(!$('#modalBg').classList.contains('open')&&['fila','meus','monitor'].includes(route)) render(); else renderTabs(); },30000);
+</script>
+</body>
+</html>
